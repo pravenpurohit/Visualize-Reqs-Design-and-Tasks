@@ -6,38 +6,67 @@ This document specifies the requirements for a standalone, open-source tool that
 
 The tool is designed to work with any spec document following the Kiro spec format — it is not tied to a specific project. It will be published as a standalone GitHub repository and should be usable by anyone who has spec documents in the expected markdown structure.
 
+### Parser Architecture
+
+The parser uses a two-phase approach:
+
+1. **Phase 1 — Generic Markdown AST**: Uses `remark-parse` (from the unified ecosystem) with `remark-gfm` to produce an mdast (Markdown Abstract Syntax Tree). This provides a well-defined, traversable tree structure rather than raw HTML output.
+2. **Phase 2 — Domain-Specific Extraction**: Custom mdast visitors walk the tree to extract requirements, tasks, glossary entries, flow descriptions, EARS patterns, and dependency annotations into a normalized JSON intermediate representation.
+
+This AST-based approach (rather than regex or HTML-output parsers) enables reliable extraction of nested structures like stakeholder sub-stories within requirements, tables with emoji content, and flow diagrams embedded in code blocks.
+
+### EARS Pattern Classification
+
+The tool classifies each acceptance criterion by EARS (Easy Approach to Requirements Syntax) pattern using keyword detection:
+
+| EARS Pattern | Detection Rule | Example Prefix |
+|---|---|---|
+| Ubiquitous | `THE...SHALL` without preceding WHEN/WHILE/WHERE/IF | `THE Parser SHALL...` |
+| Event-driven | Starts with `WHEN` | `WHEN a file is loaded...` |
+| State-driven | Starts with `WHILE` | `WHILE the graph is loading...` |
+| Optional feature | Starts with `WHERE` | `WHERE export is enabled...` |
+| Unwanted behavior | Contains `IF...THEN` | `IF parsing fails, THEN...` |
+| Complex | Multiple EARS keywords combined | `WHILE x, WHEN y, THE system SHALL...` |
+
 ### What the Tool Consumes
 
 | Input | Format | What It Contains |
 |---|---|---|
-| `requirements.md` | Markdown (EARS patterns) | Introduction, glossary, pipeline tables, data flow diagrams (text-based), requirements with user stories and acceptance criteria, stakeholder stories, dependency annotations |
+| `requirements.md` | Markdown (EARS patterns) | Introduction, glossary, pipeline tables, data flow diagrams (text-based), requirements with user stories and acceptance criteria, stakeholder stories, dependency annotations, nested stakeholder sub-stories |
 | `design.md` | Markdown | Architecture decisions, component design, API contracts, data models, correctness properties |
-| `tasks.md` | Markdown | Hierarchical task lists with status indicators (`[x]`, `[-]`, `[ ]`), sub-tasks, dependencies |
+| `tasks.md` | Markdown | Hierarchical task lists with status indicators (`[x]` complete, `[-]` in-progress, `[ ]` not started, `[~]` queued), sub-tasks, optional task markers (`*`), requirement cross-references |
 
 ### What the Tool Produces
 
 Multiple visual representations rendered in the browser, including but not limited to:
-- Requirement dependency graphs (directed acyclic graphs)
-- Data flow diagrams extracted from text-based flow descriptions
-- Stakeholder-to-requirement mapping matrices
-- Acceptance criteria coverage heatmaps
-- Task dependency trees with progress indicators
-- Requirement-to-task traceability views
+- Requirement dependency graphs (directed acyclic graphs with layered layout)
+- Data flow diagrams extracted from text-based flow descriptions (arrow notation and tree-style)
+- Stakeholder-to-requirement mapping matrices (with chord diagram alternative)
+- Acceptance criteria coverage heatmaps (color-scaled grid)
+- EARS pattern distribution charts (donut chart with per-requirement breakdown)
+- Task dependency trees with progress indicators and rollup percentages
+- Requirement-to-task traceability Sankey diagrams
+- Interactive sortable/filterable tables extracted from spec documents
+- Glossary term index with cross-document usage frequency
+- Design component block diagrams with requirement coverage overlay
 - Interactive filterable views by stakeholder, priority, or status
 
 ## Glossary
 
 - **Visualizer**: The complete tool — parser, analyzer, and renderer
 - **Spec_Document**: A markdown file following Kiro spec format (`requirements.md`, `design.md`, or `tasks.md`)
-- **Parser**: The module that reads markdown and extracts structured data (requirements, tasks, dependencies, stakeholders)
+- **Parser**: The module that reads markdown and extracts structured data using a two-phase approach: generic mdast parsing via remark, then domain-specific extraction via custom visitors
+- **mdast**: Markdown Abstract Syntax Tree — the intermediate tree representation produced by remark-parse, defined by the unified ecosystem
 - **Analyzer**: The module that computes relationships, coverage metrics, and graph structures from parsed data
-- **Renderer**: The module that produces visual output (SVG, HTML canvas, or DOM-based diagrams)
-- **Dependency_Graph**: A directed graph showing which requirements depend on other requirements
+- **Renderer**: The module that produces visual output (SVG via Cytoscape.js/D3.js, or DOM-based diagrams)
+- **Dependency_Graph**: A directed acyclic graph showing which requirements depend on other requirements, rendered with layered (Sugiyama) layout via ELK
 - **Coverage_View**: A visual showing which requirements have acceptance criteria, tasks, or design coverage
 - **Stakeholder_Map**: A matrix or graph showing which stakeholders are connected to which requirements
-- **Flow_Diagram**: A visual representation of data or process flows extracted from text-based descriptions
+- **Flow_Diagram**: A visual representation of data or process flows extracted from text-based descriptions (arrow notation like `A → B → C` or tree-style `├──[step]──→ output`)
 - **Task_Tree**: A hierarchical visualization of tasks with status indicators and progress rollup
-- **Traceability_Matrix**: A cross-reference view linking requirements to design decisions and tasks
+- **Traceability_Matrix**: A cross-reference view linking requirements to design decisions and tasks, rendered as a Sankey diagram
+- **EARS_Pattern**: One of five requirement syntax patterns (Ubiquitous, Event-driven, State-driven, Optional feature, Unwanted behavior) or a Complex combination, as defined by the Easy Approach to Requirements Syntax
+- **JSON_IR**: The normalized JSON intermediate representation produced by the Parser and consumed by all Analyzers — the canonical data exchange format between layers
 
 ## Requirements
 
@@ -47,14 +76,18 @@ Multiple visual representations rendered in the browser, including but not limit
 
 #### Acceptance Criteria
 
-1. WHEN a `requirements.md` file is provided, THE Parser SHALL extract: introduction text, glossary entries, requirement blocks (ID, title, user story, acceptance criteria), dependency annotations (e.g., "Depends on: Req N"), and stakeholder user stories
+1. WHEN a `requirements.md` file is provided, THE Parser SHALL extract: introduction text, glossary entries, requirement blocks (ID, title, user story, acceptance criteria), dependency annotations (e.g., `> **Depends on**: Req N` blockquotes), and stakeholder user stories — including nested stakeholder sub-stories within a single requirement (e.g., multiple `#### User Story N` sections under one requirement)
 2. WHEN a `design.md` file is provided, THE Parser SHALL extract: component definitions, API contracts, data models, correctness properties, and cross-references to requirements
-3. WHEN a `tasks.md` file is provided, THE Parser SHALL extract: task hierarchy (parent/child), task status (`[x]` complete, `[-]` in-progress, `[ ]` not started), task text, and any requirement cross-references
-4. WHEN a markdown file contains tables, THE Parser SHALL extract table headers and rows into structured data preserving column associations
-5. WHEN a markdown file contains text-based flow diagrams (arrow notation like `A → B → C` or indented tree structures), THE Parser SHALL extract nodes and edges into a graph structure
-6. IF a markdown file does not conform to expected structure, THEN THE Parser SHALL return partial results for sections it can parse and report warnings for unparseable sections
-7. THE Parser SHALL produce a normalized JSON intermediate representation that downstream modules consume
-8. FOR ALL valid Spec_Documents, parsing then serializing to JSON then parsing the JSON again SHALL produce an equivalent data structure (round-trip property)
+3. WHEN a `tasks.md` file is provided, THE Parser SHALL extract: task hierarchy (parent/child), task status (`[x]` complete, `[-]` in-progress, `[ ]` not started, `[~]` queued), optional task markers (`*` or `\*` after checkbox), task text, and any requirement cross-references
+4. WHEN a markdown file contains GFM tables (including tables with emoji/symbol content like ✅ and ❌), THE Parser SHALL extract table headers and rows into structured data preserving column associations
+5. WHEN a markdown file contains text-based flow diagrams using arrow notation (e.g., `COMPILE → .class bytecode → jQAssistant SCAN → Neo4j Graph`), THE Parser SHALL extract nodes and edges into a directed graph structure
+6. WHEN a markdown file contains indented tree-style flow descriptions (e.g., `├──[step]──→ output`), THE Parser SHALL extract a hierarchical flow graph preserving parent-child and branching relationships
+7. IF a markdown file does not conform to expected structure, THEN THE Parser SHALL return partial results for sections it can parse and report warnings for unparseable sections — never failing entirely on malformed input
+8. THE Parser SHALL produce a normalized JSON_IR that downstream modules consume, with typed interfaces for each extracted entity (Requirement, Task, GlossaryEntry, FlowGraph, Table, etc.)
+9. FOR ALL valid Spec_Documents, parsing then serializing to JSON_IR then parsing the JSON_IR again SHALL produce an equivalent data structure (round-trip property)
+10. THE Parser SHALL use the `unified` / `remark-parse` ecosystem with `remark-gfm` for Phase 1 (generic mdast parsing) and custom mdast visitors for Phase 2 (domain-specific extraction), ensuring the parser works entirely client-side in the browser without a server
+11. WHEN a markdown file contains code-fenced blocks with directory tree structures or pipeline flow diagrams, THE Parser SHALL preserve them as structured content blocks associated with their parent section
+12. THE Parser SHALL classify each acceptance criterion by EARS pattern (Ubiquitous, Event-driven, State-driven, Optional feature, Unwanted behavior, Complex) using keyword detection on the criterion text, and SHALL distinguish between SHALL (mandatory) and SHOULD (recommended) requirements
 
 ### Requirement 2: Requirement Dependency Graph Visualization
 
@@ -65,12 +98,13 @@ Multiple visual representations rendered in the browser, including but not limit
 #### Acceptance Criteria
 
 1. WHEN a `requirements.md` with dependency annotations is parsed, THE Analyzer SHALL build a directed acyclic graph where nodes are requirements and edges represent "depends on" relationships
-2. THE Renderer SHALL display the Dependency_Graph as an interactive node-link diagram with requirement IDs as node labels and requirement titles as tooltips
-3. WHEN a user hovers over a node, THE Renderer SHALL highlight all upstream dependencies (transitive) and all downstream dependents
-4. WHEN a user clicks a node, THE Renderer SHALL display a detail panel showing the requirement's user story, acceptance criteria count, and dependency list
-5. THE Renderer SHALL color-code nodes by acceptance criteria count (more criteria = darker shade) to indicate requirement complexity
-6. IF circular dependencies are detected, THEN THE Analyzer SHALL flag them visually with a distinct color and a warning message
-7. THE Renderer SHALL support zooming and panning for large graphs (25+ requirements)
+2. THE Renderer SHALL display the Dependency_Graph as an interactive node-link diagram using a layered (Sugiyama-style) layout algorithm (via Cytoscape.js with ELK layout) with requirement IDs as node labels and requirement titles as tooltips
+3. WHEN a user hovers over a node, THE Renderer SHALL highlight all upstream dependencies (transitive) and all downstream dependents using a distinct highlight color
+4. WHEN a user clicks a node, THE Renderer SHALL display a detail panel showing the requirement's user story, acceptance criteria count, EARS pattern breakdown, and dependency list
+5. THE Renderer SHALL color-code nodes by acceptance criteria count (more criteria = darker shade) to indicate requirement complexity, with a secondary shape indicator (e.g., border thickness) so color is not the sole differentiator
+6. IF circular dependencies are detected, THEN THE Analyzer SHALL flag them visually with a distinct color and a warning message, and SHALL list the cycle path in the detail panel
+7. THE Renderer SHALL support zooming and panning for large graphs (25+ requirements) while maintaining 30+ FPS
+8. THE Renderer SHALL display the graph's critical path (longest dependency chain) with a distinct visual treatment when the user toggles a "Show Critical Path" option
 
 ### Requirement 3: Stakeholder-to-Requirement Mapping Visualization
 
@@ -80,12 +114,13 @@ Multiple visual representations rendered in the browser, including but not limit
 
 #### Acceptance Criteria
 
-1. WHEN a `requirements.md` with stakeholder user stories is parsed, THE Analyzer SHALL build a bipartite mapping between stakeholder roles and requirements
-2. THE Renderer SHALL display the Stakeholder_Map as an interactive matrix (stakeholders as rows, requirements as columns) with filled cells indicating association
+1. WHEN a `requirements.md` with stakeholder user stories is parsed, THE Analyzer SHALL build a bipartite mapping between stakeholder roles (extracted from "As a ..." phrases in user stories) and requirements
+2. THE Renderer SHALL display the Stakeholder_Map as an interactive matrix (stakeholders as rows, requirements as columns) with filled cells indicating association, rendered using D3.js SVG
 3. WHEN a user clicks a cell in the matrix, THE Renderer SHALL display the specific acceptance criteria linking that stakeholder to that requirement
-4. THE Renderer SHALL highlight requirements with zero stakeholder associations as "orphaned" using a distinct visual indicator
+4. THE Renderer SHALL highlight requirements with zero stakeholder associations as "orphaned" using a distinct visual indicator (both color and icon)
 5. THE Renderer SHALL display a summary bar showing the count of requirements per stakeholder and the count of stakeholders per requirement
-6. THE Renderer SHALL support an alternative chord diagram view showing stakeholder-requirement connections as arcs
+6. THE Renderer SHALL support an alternative chord diagram view (via D3.js d3-chord) showing stakeholder-requirement connections as arcs
+7. WHEN a requirement contains multiple nested stakeholder sub-stories (e.g., pipeline-requirements.md Req 23 with 7 sub-user-stories), THE Analyzer SHALL extract each sub-stakeholder and map them individually to the parent requirement
 
 ### Requirement 4: Data Flow Diagram Extraction and Visualization
 
@@ -127,12 +162,13 @@ Multiple visual representations rendered in the browser, including but not limit
 #### Acceptance Criteria
 
 1. WHEN a `tasks.md` file is parsed, THE Analyzer SHALL build a hierarchical Task_Tree preserving parent-child relationships between tasks and sub-tasks
-2. THE Renderer SHALL display the Task_Tree as an interactive collapsible tree diagram with color-coded status: green for complete (`[x]`), yellow for in-progress (`[-]`), gray for not started (`[ ]`)
+2. THE Renderer SHALL display the Task_Tree as an interactive collapsible tree diagram (via Cytoscape.js with dagre layout) with color-coded status: green for complete (`[x]`), yellow for in-progress (`[-]`), blue for queued (`[~]`), gray for not started (`[ ]`), with secondary shape indicators alongside color
 3. THE Renderer SHALL compute and display rollup progress for parent tasks based on child task completion (percentage of children complete)
 4. WHEN a user clicks a task node, THE Renderer SHALL display the full task text and any cross-references to requirements
 5. THE Renderer SHALL display an overall progress bar at the top showing total completion percentage across all tasks
-6. THE Renderer SHALL support filtering tasks by status (show only incomplete, show only in-progress)
+6. THE Renderer SHALL support filtering tasks by status (show only incomplete, show only in-progress, show only queued)
 7. IF a `tasks.md` references requirement IDs, THE Analyzer SHALL link tasks to their corresponding requirements for traceability
+8. THE Renderer SHALL visually distinguish required tasks from optional tasks (marked with `*` or `\*` after the checkbox) using a different node border style
 
 ### Requirement 7: Requirement-to-Task Traceability View
 
@@ -143,11 +179,12 @@ Multiple visual representations rendered in the browser, including but not limit
 #### Acceptance Criteria
 
 1. WHEN both `requirements.md` and `tasks.md` are provided, THE Analyzer SHALL build a Traceability_Matrix linking requirements to tasks based on explicit cross-references (requirement IDs mentioned in task text)
-2. THE Renderer SHALL display the Traceability_Matrix as an interactive Sankey diagram with requirements on the left and tasks on the right, connected by flow lines
+2. THE Renderer SHALL display the Traceability_Matrix as an interactive Sankey diagram (via D3.js d3-sankey) with requirements on the left and tasks on the right, connected by flow lines whose width indicates the number of acceptance criteria covered
 3. THE Renderer SHALL highlight requirements with no linked tasks as "unimplemented" using a red indicator
 4. THE Renderer SHALL highlight tasks with no linked requirements as "untraceable" using an orange indicator
 5. WHEN a user clicks a connection line, THE Renderer SHALL display both the requirement summary and the task details side by side
 6. THE Renderer SHALL display coverage statistics: percentage of requirements with at least one task, percentage of tasks linked to a requirement
+7. IF a `design.md` is also loaded, THE Renderer SHALL support a three-column Sankey view: requirements → design components → tasks, showing full traceability across all three spec documents
 
 ### Requirement 8: Table Visualization
 
@@ -226,11 +263,11 @@ Multiple visual representations rendered in the browser, including but not limit
 
 #### Acceptance Criteria
 
-1. THE Visualizer SHALL support exporting any visualization as a PNG image
-2. THE Visualizer SHALL support exporting any visualization as an SVG file
-3. THE Visualizer SHALL support exporting the parsed data model as a JSON file for programmatic consumption
-4. WHEN a user clicks an export button on a visualization, THE Renderer SHALL generate the export in the selected format and trigger a browser download
-5. THE Visualizer SHALL support a print-friendly CSS mode that renders all active visualizations in a linear layout suitable for PDF printing via the browser's print function
+1. THE Visualizer SHALL support exporting any visualization as a PNG image using the html-to-image library (DOM-to-Canvas capture)
+2. THE Visualizer SHALL support exporting any visualization as an SVG file — using Cytoscape.js built-in `cy.svg()` for graph views and `XMLSerializer` for D3.js SVG views
+3. THE Visualizer SHALL support exporting the parsed JSON_IR as a JSON file for programmatic consumption
+4. WHEN a user clicks an export button on a visualization, THE Renderer SHALL generate the export in the selected format and trigger a browser download via the Blob/URL.createObjectURL API
+5. THE Visualizer SHALL support a print-friendly CSS mode (via `@media print` stylesheet) that renders all active visualizations in a linear layout suitable for PDF printing via the browser's print function
 
 ### Requirement 14: Open-Source Technology Stack
 
@@ -238,12 +275,16 @@ Multiple visual representations rendered in the browser, including but not limit
 
 #### Acceptance Criteria
 
-1. THE Visualizer SHALL use only open-source libraries licensed under MIT, Apache 2.0, BSD, or ISC licenses
+1. THE Visualizer SHALL use only open-source libraries licensed under MIT, Apache 2.0, BSD, ISC, or EPL 2.0 licenses
 2. THE Visualizer SHALL run entirely in the browser with no backend server requirement (static site deployment)
-3. THE Visualizer SHALL use an open-source graph layout library (such as D3.js, Cytoscape.js, or ELK.js) for graph-based visualizations
-4. THE Visualizer SHALL use an open-source markdown parsing library (such as marked, remark, or markdown-it) for document parsing
-5. THE Visualizer SHALL be deployable as a static site on GitHub Pages with zero configuration
-6. THE Visualizer SHALL include a `package.json` with all dependencies declared and a single `npm run build` command to produce the deployable artifact
+3. THE Visualizer SHALL use Cytoscape.js (MIT) with cytoscape-elk (EPL 2.0) and cytoscape-dagre (MIT) for graph-based visualizations (dependency graphs, task trees, flow diagrams, component diagrams)
+4. THE Visualizer SHALL use D3.js (ISC) for chart-based visualizations (Sankey diagrams via d3-sankey, heatmaps, donut charts via d3-shape, matrix views, chord diagrams via d3-chord)
+5. THE Visualizer SHALL use the unified/remark ecosystem (MIT) — specifically remark-parse and remark-gfm — for AST-based markdown parsing
+6. THE Visualizer SHALL use React 18+ (MIT) with TypeScript 5.x (Apache 2.0) for the UI layer
+7. THE Visualizer SHALL use Vite 6.x (MIT) as the build tool, producing a static site deployable to GitHub Pages with zero configuration
+8. THE Visualizer SHALL use html-to-image (MIT) for PNG export and Cytoscape.js built-in `cy.svg()` for SVG export
+9. THE Visualizer SHALL include a `package.json` with all dependencies declared and a single `npm run build` command to produce the deployable artifact
+10. THE Visualizer SHALL use Vitest (MIT) with Testing Library (MIT) for unit and component testing
 
 ### Requirement 15: Performance with Large Documents
 
@@ -252,10 +293,11 @@ Multiple visual representations rendered in the browser, including but not limit
 #### Acceptance Criteria
 
 1. WHEN a `requirements.md` with 25 or more requirements is loaded, THE Visualizer SHALL complete parsing and initial rendering within 3 seconds on a standard laptop (Apple M-series or equivalent)
-2. WHEN a Dependency_Graph with 25+ nodes is displayed, THE Renderer SHALL maintain 30+ frames per second during pan and zoom interactions
+2. WHEN a Dependency_Graph with 25+ nodes is displayed, THE Renderer SHALL maintain 30+ frames per second during pan and zoom interactions (Cytoscape.js handles 1000+ nodes at this threshold)
 3. WHEN a user switches between visualization views, THE Renderer SHALL complete the transition within 500 milliseconds
-4. THE Visualizer SHALL use lazy rendering for visualizations not currently in the viewport to minimize initial load time
+4. THE Visualizer SHALL use lazy rendering for visualizations not currently in the viewport to minimize initial load time — only the active view is rendered, others are computed on-demand when navigated to
 5. IF a document exceeds 100 requirements, THE Renderer SHALL offer a simplified view mode that reduces visual detail to maintain performance
+6. THE Visualizer SHALL offload markdown parsing to a Web Worker to prevent blocking the UI thread during file load, ensuring the interface remains responsive while large documents (600+ lines) are processed
 
 ### Requirement 16: Glossary and Cross-Reference Visualization
 
