@@ -1,0 +1,20 @@
+version: "1.2.0"
+minCompatibleVersion: "1.0.0"
+sopRepoPath: "../Purohit-kiro-sop"
+requiredFiles:
+  steeringFiles:
+    - ".kiro/steering/dual-perspective-review.md"
+    - ".kiro/steering/sop-deferred-review.md"
+  processTemplates:
+    - "process-templates/phased-workflow.md"
+    - "process-templates/bifurcated-extraction.md"
+    - "process-templates/review-gate-protocol.md"
+    - "process-templates/critic-driven-iteration.md"
+    - "process-templates/requirements-design-tasks-cycle.md"
+    - "process-templates/thoroughness-bar.md"
+    - "process-templates/incremental-task-review.md"
+    - "process-templates/lessons-learned-feedback.md"
+  reviewProtocols:
+    - "prompts/review-requirements.md"
+    - "prompts/review-design.md"
+    - "prompts/review-tasks.md"

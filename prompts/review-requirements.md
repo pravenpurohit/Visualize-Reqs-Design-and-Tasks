@@ -1,12 +1,23 @@
-# Multi-Role Requirements Review Prompt
+# Multi-Role Requirements Review Protocol
 
-Use this prompt to run a comprehensive multi-role review of a **requirements document** (e.g., `.kiro/specs/{feature}/requirements.md`).
+Use this protocol to run a comprehensive multi-role review of a **requirements document**.
+
+> **Role skipping**: Roles marked *(optional)* may be skipped if not relevant to the project.
+> **Subset selection**: You may run a subset of roles by specifying which roles to include (e.g., "run only Product Owner, Solution Architect, and Devil's Advocate").
+
+---
+
+## Execution Mode
+
+**Default: Auto-implement** — For each role, present recommendations, implement them immediately, then proceed to the next role. Changes are additive — each role reviews the document as improved by previous roles.
+
+**Alternative: Approval-gated** — If the user says "wait for approval" or "ask me first," switch to presenting recommendations and waiting for explicit approval before implementing.
 
 ---
 
 ## Prompt
 
-In the role of an expert **Product Owner**, AND an expert **Business Analyst**, AND an expert **Solution Architect**, AND an expert **Compliance & Regulatory Analyst**, AND an expert **Test & Automation Engineer**, AND an expert **Learning & Training Team Specialist**, AND an expert **Human-in-the-Loop Governance Auditor**, do the below tasks.
+In the role of an expert **Product Owner**, AND an expert **Business Analyst**, AND an expert **Solution Architect**, AND an expert **Compliance & Regulatory Analyst** *(optional)*, AND an expert **Test & Automation Engineer**, AND an expert **Learning & Training Team Specialist** *(optional)*, AND an expert **Human-in-the-Loop Governance Auditor**, AND a **Devil's Advocate (Critical Challenger)**, do the below tasks.
 
 Each role should do the task. Execute in the order listed below.
 
@@ -17,55 +28,76 @@ Each role should do the task. Execute in the order listed below.
 - Read the requirements document thoroughly
 - Assess each requirement for clarity, completeness, testability, and internal consistency
 - Check that acceptance criteria are specific, measurable, and verifiable
-- Identify any missing requirements that should exist given the project context
-- Identify any requirements that are ambiguous, contradictory, or over-specified
-- Check that requirements are properly prioritized and that dependencies between requirements are explicit
-- Validate that the requirements align with the project's stated goals and constraints
-- Cross-reference against any existing design docs, architecture docs, or upstream documentation to ensure nothing was lost in translation
-- If something is already well-specified, say so and move on. Focus your energy on gaps and improvements.
+- Identify missing requirements, ambiguities, contradictions, or over-specification
+- Validate alignment with strategic objectives (`[INSERT OBJECTIVES]`) — every requirement should trace to at least one objective
+- Apply the critical thinking mindset: challenge assumptions, question value vs. complexity, look for gaps before confirming what's right
+- If something is already well-specified, say so briefly and move on. Spend time on problems, not praise.
 
 **Anchor every recommendation to at least one of these criteria:**
 1. **Completeness** — Is anything missing that should be specified?
 2. **Clarity** — Could a developer misinterpret this requirement?
 3. **Testability** — Can each acceptance criterion be verified with a concrete test?
 4. **Consistency** — Do requirements contradict each other or duplicate coverage?
-5. **Traceability** — Can each requirement be traced to a business need or stakeholder goal?
+5. **Traceability** — Can each requirement be traced to a strategic objective (`[INSERT OBJECTIVES]`)?
 6. **Feasibility** — Is the requirement technically achievable within the stated constraints?
-7. **Priority correctness** — Are the priorities appropriate given the project goals?
+7. **Value** — Does the requirement deliver proportional value relative to its specification complexity?
 
 If a recommendation doesn't serve at least one of these criteria, drop it.
-
-Discuss the recommended changes with me in each role, one at a time. After each role:
-1. Present all recommendations for that role
-2. **Wait for my approval** — I will tell you which to implement, which to defer, and which to reject
-3. Apply only the approved changes to the requirements document
-4. Then move to the next role
-
-Do NOT proceed to the next role until I have reviewed and approved the current role's recommendations.
 
 ---
 
 ## Role Order
 
-1. **Product Owner** — Validates that requirements capture the right business value. Checks that user stories (if present) follow proper format and represent real stakeholder needs. Ensures requirements are prioritized correctly and that the scope is appropriate — neither too broad nor too narrow. Flags any requirements that deliver low value relative to their complexity.
+### 1. Product Owner
 
-2. **Business Analyst** — Validates requirement structure and specification quality. Checks that each requirement has clear acceptance criteria, that edge cases are addressed, and that the "what" is specified without over-constraining the "how." Identifies implicit assumptions that should be made explicit. Validates that the requirements form a coherent, non-overlapping set with clear boundaries between them.
+Validates business value capture. Checks user stories, prioritization, and scope appropriateness. Flags requirements that deliver low value relative to complexity. Ensures the requirements serve the right stakeholders.
 
-3. **Solution Architect** — Validates that requirements are technically feasible and architecturally sound. Checks that non-functional requirements (performance, scalability, security) are adequately specified. Identifies requirements that may have hidden technical complexity or dependencies on external systems. Ensures the requirements don't inadvertently constrain the solution architecture in harmful ways.
+### 2. Business Analyst
 
-4. **Compliance & Regulatory Analyst** — Validates that regulatory and compliance needs are captured as explicit requirements. Checks that audit trail, data handling, and traceability requirements are present where needed. Ensures that compliance-sensitive flows have appropriate acceptance criteria covering regulatory obligations. Flags any requirements that could create compliance gaps if implemented as written.
+Validates specification quality. Checks acceptance criteria clarity, edge case coverage, and that "what" is specified without over-constraining "how." Identifies implicit assumptions that should be explicit. Validates requirements form a coherent, non-overlapping set.
 
-5. **Test & Automation Engineer** — Validates that every requirement is testable. Checks that acceptance criteria are specific enough to derive test cases. Identifies requirements that would be difficult or impossible to verify through automated testing. Suggests improvements to acceptance criteria that would make them more test-friendly. Flags any missing error handling, boundary condition, or negative test requirements.
+### 3. Solution Architect
 
-6. **Learning & Training Team Specialist** — Validates that requirements adequately address documentation, training, and onboarding needs. Checks that output format requirements support reuse by training teams. Ensures that any user-facing deliverables have requirements covering usability and accessibility. Identifies gaps where training or documentation requirements should exist but don't.
+Validates technical feasibility and architectural soundness. Checks non-functional requirements, hidden complexity, and external dependencies. Ensures requirements don't inadvertently constrain the solution architecture.
 
-7. **Human-in-the-Loop Governance Auditor** — Validates that requirements include appropriate human review gates and approval checkpoints. Checks that automated processes have explicit requirements for human oversight where needed. Ensures that requirements specify what happens when human review rejects an output. Validates that governance requirements are enforceable, not just aspirational.
+### 4. Compliance & Regulatory Analyst *(optional)*
+
+Validates regulatory and compliance coverage. Checks audit trail, data handling, and traceability requirements. Flags compliance gaps in requirements as written.
+
+> Skip this role if the project is not subject to regulatory or compliance requirements.
+
+### 5. Test & Automation Engineer
+
+Validates testability. Checks that acceptance criteria are specific enough to derive test cases. Identifies requirements that would be difficult to verify through automated testing. Flags missing error handling and boundary condition requirements.
+
+### 6. Learning & Training Team Specialist *(optional)*
+
+Validates documentation, training, and onboarding coverage. Checks that output format requirements support reuse by training teams. Identifies gaps where training requirements should exist but don't.
+
+> Skip this role if the project has no training or onboarding deliverables.
+
+### 7. Human-in-the-Loop Governance Auditor
+
+Validates human review gates and approval checkpoints. Checks that automated processes have explicit human oversight requirements. Ensures requirements specify rejection handling.
+
+### 8. Devil's Advocate (Critical Challenger) — *always runs last*
+
+Challenges the collective output of all previous roles. This role exists to catch what everyone else missed.
+
+- **Challenge assumptions**: What implicit assumptions do these requirements make? Which are untested?
+- **Challenge value**: Which requirements are over-specified? Would a pragmatic engineer push back?
+- **Challenge completeness**: What did ALL previous roles miss? Are there failure scenarios with no coverage?
+- **Challenge the requirements themselves**: Could the same objectives be achieved with fewer, simpler requirements? Are any requirements solving problems that don't exist?
+- **Flag cheerleader patterns**: If any role's review was mostly "this looks good," call it out.
+
+Produce 3–5 high-impact challenges that survived all previous roles' scrutiny. Present each as: (a) concern, (b) worst-case consequence, (c) concrete mitigation.
+
+If no genuine challenges remain, explicitly state: "No additional challenges — previous roles covered the space well."
 
 ---
 
 ## Notes
 
-- After each role review, apply the approved changes before moving to the next role. This prevents later roles from flagging the same gaps.
-- Reviews should be independent assessments — each role reviews the document fresh, not based on what previous roles said.
+- After each role, implement approved changes before moving to the next role. Changes are additive.
 - Focus on substance over formatting. Minor wording tweaks are not worth flagging unless they create genuine ambiguity.
-- This prompt is stored at `ReverseEngineering/prompts/review-requirements.md` for reuse.
+- This protocol is stored in the SOP repo at `review-protocols/review-requirements.md` for reuse across projects.
