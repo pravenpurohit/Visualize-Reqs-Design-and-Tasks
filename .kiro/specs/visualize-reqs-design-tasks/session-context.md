@@ -1,85 +1,87 @@
-# Session Context — SOP Overhaul Execution
+# Session Context — SOP Overhaul + Visualizer Project
 
-## Current State: ALL TASKS COMPLETE
+## Current State: SOP OVERHAUL COMPLETE — READY FOR VISUALIZER IMPLEMENTATION
 
 ## Timestamp: 2026-03-04
 
-## What Has Been Completed
+## What Was Accomplished
 
-### Spec Creation
-- [x] requirements.md — 18 requirements, approved
-- [x] design.md — 9 components, full architecture
-- [x] tasks.md — 14 top-level tasks with sub-tasks
-- [x] .config.kiro — spec config
+### SOP Overhaul v2.0.0 — ALL 14 TASKS COMPLETE ✅
 
-### Task 1: Create Hook Templates — COMPLETE
-All 6 hook JSON files created in `hooks/` using correct Kiro schema.
+The entire SOP overhaul has been implemented, validated, and committed. The SOP now has:
 
-### Task 2: Create Integration Steering File Template — COMPLETE
-`sop-integration-template.md` created with all references and MANDATORY sections.
+1. **Hook-based enforcement** — 6 hooks in `hooks/` and `.kiro/hooks/` that automatically trigger reviews on spec file creation, run incremental reviews after tasks, save checkpoints on agent stop, and allow manual lessons-learned reviews
+2. **Integration template** — `sop-integration-template.md` is the single entry point for the full SOP methodology, with `[MANDATORY]` sections for Dual-Perspective Review, Multi-Role Review, Review Gates, Session Resumption, Lessons Learned, and Deferred Improvements Review
+3. **Generic multi-role review prompt** — `prompts/multi-role-review-prompt-generic.md` with 11 roles (8 mandatory + 3 optional)
+4. **Context checkpoint system** — `process-templates/context-checkpoint.md` defines session-context.md format and protocols
+5. **Hardened process templates** — `[MANDATORY]` markers and cross-references added to 4 existing process templates
+6. **Research findings** — 5 deferred improvements (D-1 through D-5) in `deferred-improvements.md`
+7. **Integration guide** — `SOP-INTEGRATION-GUIDE.md` with step-by-step instructions
+8. **Manifest + changelog** — bumped to 2.0.0 with comprehensive changelog entry
+9. **Validation** — Visualizer spec files deleted and re-created from `project-context.md`, hooks and steering verified
+10. **Committed** — `git commit` with 34 files changed, 3870 insertions, 459 deletions
 
-### Task 3: Create Generic Multi-Role Review Prompt — COMPLETE
-`prompts/multi-role-review-prompt-generic.md` with 11 roles (8 mandatory + 3 optional).
+### Git State
+- Branch: `main`
+- Last commit: `cf0991f` — "SOP v2.0.0: Hook-based enforcement, integration template, context checkpoints, research"
+- Ahead of origin by 3 commits (not pushed)
 
-### Task 4: Create Context Checkpoint Process Template — COMPLETE
-`process-templates/context-checkpoint.md` with session-context.md format and protocols.
+## What Comes Next
 
-### Task 5: Update Existing Process Templates — COMPLETE
-Added [MANDATORY] markers and cross-references to 4 process templates.
+The SOP overhaul is done. The next logical step is to begin implementing the **Visualizer** project itself — the React/TypeScript tool that parses Kiro spec documents and generates interactive visualizations.
 
-### Task 6: Update Deferred Review Steering File — COMPLETE
-Added hook-based supplement notes and comparison table.
+### Visualizer Spec Files (re-created during validation)
+- `.kiro/specs/visualize-reqs-design-tasks/requirements.md` — 17 requirements
+- `.kiro/specs/visualize-reqs-design-tasks/design.md` — 9 components, 25 correctness properties
+- `.kiro/specs/visualize-reqs-design-tasks/tasks.md` — 17 top-level tasks with sub-tasks
 
-### Task 7: Create SOP Integration Guide — COMPLETE
-`SOP-INTEGRATION-GUIDE.md` with step-by-step integration instructions.
+### Visualizer Implementation Tasks (all not started)
+1. Project scaffolding and core type definitions
+2. Checkpoint — verify build
+3. Parser layer — document detection and Web Worker
+4. Parser layer — Phase 2 visitors
+5. Checkpoint — parser complete
+6. Analyzer layer — graph, stakeholder, coverage
+7. Analyzer layer — tasks, traceability, EARS, glossary, components, flows
+8. Checkpoint — analyzers complete
+9. UI shell — dashboard, navigation, search
+10. Checkpoint — dashboard functional
+11. Renderer — Cytoscape.js views
+12. Renderer — D3.js views
+13. Renderer — TanStack Table and glossary
+14. Checkpoint — all views implemented
+15. Export, accessibility, performance
+16. Build configuration and GitHub Pages deployment
+17. Final checkpoint — full integration verification
 
-### Task 8: Update SOP Manifest — COMPLETE
-Bumped to 2.0.0, added all new files and hook templates section.
+### Key Context Files
+- `.kiro/specs/visualize-reqs-design-tasks/project-context.md` — full project description, tech stack, architecture
+- `.kiro/specs/visualize-reqs-design-tasks/research.md` — library research, parser strategy, architecture decisions
+- `.kiro/specs/visualize-reqs-design-tasks/test-fixtures-analysis.md` — parser edge cases from test fixtures
+- `test-fixtures/pipeline-requirements.md` — primary test fixture (644 lines, 25 reqs)
+- `test-fixtures/training-requirements.md` — secondary test fixture (~200 lines, 12 reqs)
 
-### Task 9: Update CHANGELOG.md — COMPLETE
-Added comprehensive 2.0.0 entry organized by workstream.
+### SOP Integration (active in this workspace)
+- `.kiro/steering/sop-integration.md` — points to `sop-integration-template.md` in this repo
+- `.kiro/hooks/` — all 6 hooks active
+- When implementation begins, hooks will fire: review hooks on spec creation, incremental review after each task, checkpoint on agent stop
 
-### Task 10: SOP Enhancement Research — COMPLETE
-5 deferred improvement entries (D-1 through D-5) written to `deferred-improvements.md`:
-- D-1: Mutation testing as optional quality gate
-- D-2: Complexity thresholds and static analysis gates
-- D-3: Parallel task execution and incremental builds
-- D-4: OWASP-aligned security checklist
-- D-5: Session logging, audit trails, review fatigue mitigation
+## Resume Instructions
 
-### Task 11: Clean Up Old Steering Files — COMPLETE
-Deleted `dual-perspective-review.md` and `sop-deferred-review.md` from `.kiro/steering/`.
-
-### Task 12: Re-Integrate SOP — COMPLETE
-- Created `.kiro/steering/sop-integration.md` with actual SOP repo path
-- Copied all 6 hooks to `.kiro/hooks/`
-- Verification checklist passed
-
-### Task 13: Validation — Re-Create Visualizer Spec — COMPLETE
-- Deleted old spec files (requirements.md, design.md, tasks.md)
-- Re-created all 3 from project-context.md
-- Verified hooks configured correctly for fileCreated events
-- Verified steering file contains MANDATORY review enforcement
-- Verified session resumption protocol in integration template
-
-### Task 14: Clean Up and Commit — COMPLETE
-- Deleted temp spec folder `.kiro/specs/_sop-overhaul-temp/`
-- Git state verified — all changes tracked, ready to commit
-
-## Pending Tasks
-None — all 14 tasks complete.
-
-## Key Decisions
-1. Hook JSON uses Kiro's actual schema (when/then) not design doc's (triggers/actions)
-2. All hooks use askAgent action type
-3. Generic review prompt: 11 roles (8 mandatory + 3 optional)
-4. Integration template uses `<sop-repo-path>` placeholder
-5. All research findings deferred as D-1 through D-5 (user said "make best judgement")
-6. SOP repo path for self-integration: `/Users/praveenpurohit/Github/KiroExperiments/Visualize Reqs Design and Tasks`
+When the user says "continue":
+1. The SOP overhaul is DONE — do not revisit it
+2. The next step is to begin implementing the Visualizer project
+3. Read `tasks.md` in `.kiro/specs/visualize-reqs-design-tasks/` for the implementation plan
+4. Start with Task 1 (project scaffolding) and work through sequentially
+5. The SOP hooks are active — they will enforce reviews and checkpoints automatically
+6. User preference: "make best judgement and proceed" — don't ask, just do it
+7. User preference: ALL review roles every time, quality is paramount
+8. Optional tasks (marked with `*`) are property-based tests — include them
 
 ## User Preferences
-1. Reference-only approach — SOP repo path varies per project
+1. Reference-only SOP approach — path varies per project
 2. Solo developer, personal machine
 3. ALL review roles every time — quality is paramount
-4. Agent picks research priorities
+4. Agent picks priorities, makes best judgement, proceeds without asking
 5. Generic multi-role review prompt for SOP, keep IPCE-specific one as-is
+6. SOP repo path: `/Users/praveenpurohit/Github/KiroExperiments/Visualize Reqs Design and Tasks`

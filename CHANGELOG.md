@@ -2,6 +2,28 @@
 
 All notable changes to this project's SOP integration will be documented in this file.
 
+---
+
+## Applied Improvements
+
+_SOP improvements applied via the lessons-learned feedback loop. Each entry maps to an atomic git commit and can be surgically reverted. See `process-templates/versioned-changelog.md` for the rollback protocol._
+
+_No applied improvements yet. Entries will appear here as client projects feed improvements back to the SOP._
+
+---
+
+## Reverted Improvements
+
+_Improvements that were rolled back after being applied. Kept for audit trail._
+
+_No reverted improvements yet._
+
+---
+
+## Development History
+
+_Bulk development entries from initial SOP creation and overhauls. These are NOT individually reversible._
+
 ## [2.0.0] — 2026-03-04
 
 ### Added — Review Enforcement (Workstream 1)

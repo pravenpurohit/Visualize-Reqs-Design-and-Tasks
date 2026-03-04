@@ -26,6 +26,7 @@ globs:
 #[[file:<sop-repo-path>/process-templates/incremental-task-review.md]]
 #[[file:<sop-repo-path>/process-templates/lessons-learned-feedback.md]]
 #[[file:<sop-repo-path>/process-templates/context-checkpoint.md]]
+#[[file:<sop-repo-path>/process-templates/versioned-changelog.md]]
 
 ---
 

@@ -14,6 +14,7 @@ requiredFiles:
     - "process-templates/incremental-task-review.md"
     - "process-templates/lessons-learned-feedback.md"
     - "process-templates/context-checkpoint.md"
+    - "process-templates/versioned-changelog.md"
   reviewProtocols:
     - "prompts/review-requirements.md"
     - "prompts/review-design.md"

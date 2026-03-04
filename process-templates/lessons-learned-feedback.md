@@ -134,10 +134,13 @@ Present the proposed diff to the user with three options:
 When the user approves "Apply":
 
 1. **Edit the SOP file(s)**: Make the exact changes specified in the diff
-2. **Update CHANGELOG.md**: Add an entry under the next version with the change description, source project, and lesson reference
+2. **Update CHANGELOG.md**: Add a `CL-{number}` entry to the "Applied Improvements" section with commit SHA, source project, files changed, and description. Follow the format in `process-templates/versioned-changelog.md`.
 3. **Bump sop-manifest.yaml version**: Patch bump for fixes, minor bump for new templates or significant changes
-4. **Commit and push**: Single commit to the SOP repo with message format: `feat(sop): {description} (Source: {project})`
-5. **Update referencing projects**: If the change affects a steering file that's been copied into other workspaces (e.g., `dual-perspective-review.md`), note that those copies need refreshing
+4. **Atomic commit**: ALL changes (SOP files + manifest + changelog) in a single commit with message format: `sop(CL-{number}): {short title} (Source: {project})`
+5. **Record commit SHA**: Get the SHA via `git log -1 --format="%H %h"`, update the CL entry's `Commit` field, then `git commit --amend --no-edit`
+6. **Update referencing projects**: If the change affects hook files that have been copied into other workspaces, note that those copies need refreshing (steering file references update automatically)
+
+> **Rollback**: Every applied improvement can be surgically reverted later — even from the middle of the history — using `git revert <sha>`. See `process-templates/versioned-changelog.md` for the full rollback protocol.
 
 ### Step 6: How Deferred Items Get Surfaced and Resolved
 
@@ -229,4 +232,5 @@ When applying an SOP improvement:
 - `review-gate-protocol.md` — Target for gate criteria refinements
 - `phased-workflow.md` — Target for phase scoping improvements
 - `deferred-improvements.md` — Storage for deferred items with lifecycle management
-- `CHANGELOG.md` — Record of applied improvements
+- `CHANGELOG.md` — Record of applied improvements with git commit traceability
+- `versioned-changelog.md` — Atomic commit protocol and surgical rollback instructions
