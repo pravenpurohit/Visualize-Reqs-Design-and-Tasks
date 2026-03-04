@@ -32,7 +32,9 @@ Typical gate placement in a multi-phase pipeline:
 | G5 | Collation | Document completeness, narrative accuracy, cross-references |
 | G6 | Final review | End-to-end quality, benchmark comparison, known limitations documented |
 
-### 2. Gate Decisions
+### 2. [MANDATORY] Gate Decisions
+
+The following gate decisions are [MANDATORY] — the agent MUST NOT proceed past a gate without a human decision.
 
 At each gate, the reviewer chooses one of three actions:
 
@@ -52,7 +54,9 @@ For every gate, check:
 4. **Quality**: Do artifacts meet the thoroughness bar? (see `thoroughness-bar.md`)
 5. **Known Limitations**: Are limitations and unresolved items clearly documented?
 
-### 4. Handling Rejections
+### 4. [MANDATORY] Handling Rejections
+
+Re-review after rejection is [MANDATORY]. The agent MUST NOT skip re-review after a gate rejection.
 
 When a gate is rejected:
 
@@ -117,6 +121,6 @@ For each gate, the reviewer checks:
 
 ## Cross-References
 
-- `thoroughness-bar.md` — Defines the quality standard gates enforce
+- #[[file:<sop-repo-path>/process-templates/thoroughness-bar.md]] — Defines the quality standard gates enforce
 - `phased-workflow.md` — Gates are placed between phases
 - `critic-driven-iteration.md` — Self-review before presenting artifacts at a gate

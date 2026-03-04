@@ -1,0 +1,12 @@
+{
+  "name": "SOP: Incremental Review + Checkpoint",
+  "version": "1.0.0",
+  "description": "After each task execution: runs incremental Dual-Perspective Review, checks for lessons learned, and saves a context checkpoint to session-context.md for crash resilience.",
+  "when": {
+    "type": "postTaskExecution"
+  },
+  "then": {
+    "type": "askAgent",
+    "prompt": "[MANDATORY] Task execution complete. Perform the following three steps in order:\n\n## 1. INCREMENTAL REVIEW\nRun a focused Dual-Perspective Review on the task output (see process-templates/incremental-task-review.md):\n- Critic pass: Does the output match the design? Does it satisfy linked requirements? Edge cases? Consistency with prior tasks?\n- Cheerleader pass: What went well? Reusable patterns? Simpler approaches discovered?\n- Reconciliation: Fix any real issues found. Note downstream task adjustments with [TASK-ADJUSTMENT] tag.\n\n## 2. LESSONS LEARNED\nAny lessons learned from this task? Assess against these categories: process-gap, better-pattern, missing-template, thoroughness-adjustment, new-edge-case.\n- If YES: Log with [LESSON] tag (timestamp, category, context, observation, suggested SOP change). Assess impact (High/Medium/Low). For High/Medium: propose a concrete SOP_Diff specifying exact file, current content, proposed content, and rationale. Present to user: Apply / Defer / Discard. NEVER apply without user approval.\n- If NO: Proceed silently. Do not prompt the user.\n\n## 3. CONTEXT CHECKPOINT\nSave a context checkpoint to session-context.md in the current spec directory (.kiro/specs/{feature-name}/session-context.md). OVERWRITE the file (do not append). Include:\n- **Metadata**: Feature name, ISO 8601 timestamp\n- **Current State**: Current task identifier, phase (requirements/design/tasks/implementation), status\n- **Completed Work**: Bulleted list of completed tasks with brief outcome summaries\n- **Pending Tasks**: Ordered list of remaining tasks\n- **Key Decisions**: Significant decisions made this session with rationale\n- **Open Questions**: Unresolved issues needing user input\n- **Review Feedback**: Accumulated review feedback not yet fully addressed\n- **Downstream Adjustments**: Task plan adjustments identified during incremental reviews"
+  }
+}

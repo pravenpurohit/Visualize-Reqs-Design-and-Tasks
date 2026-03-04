@@ -16,6 +16,8 @@ This template defines the quality standard for artifacts — what "done" means f
 
 ### 1. Requirements Thoroughness Bar
 
+[MANDATORY] Artifacts MUST meet this thoroughness bar before passing a review gate.
+
 A requirements document is "done" when:
 
 | Criterion | Check |
@@ -33,6 +35,8 @@ A requirements document is "done" when:
 | **Stakeholder Coverage** | All affected stakeholders represented in user stories |
 
 ### 2. Design Thoroughness Bar
+
+[MANDATORY] Artifacts MUST meet this thoroughness bar before passing a review gate.
 
 A design document is "done" when:
 
@@ -53,6 +57,8 @@ A design document is "done" when:
 
 ### 3. Task Plan Thoroughness Bar
 
+[MANDATORY] Artifacts MUST meet this thoroughness bar before passing a review gate.
+
 A task plan is "done" when:
 
 | Criterion | Check |
@@ -70,6 +76,8 @@ A task plan is "done" when:
 
 ### 4. Code Artifact Thoroughness Bar
 
+[MANDATORY] Artifacts MUST meet this thoroughness bar before passing a review gate.
+
 Code artifacts (scripts, processors, configs) are "done" when:
 
 | Criterion | Check |
@@ -83,6 +91,8 @@ Code artifacts (scripts, processors, configs) are "done" when:
 | **Idempotent** | Re-running produces the same result (excluding timestamps) |
 
 ### 5. Generated Artifact Thoroughness Bar
+
+[MANDATORY] Artifacts MUST meet this thoroughness bar before passing a review gate.
 
 Generated artifacts (diagrams, documents, reports) are "done" when:
 
@@ -108,7 +118,7 @@ Generated artifacts (diagrams, documents, reports) are "done" when:
 - [ ] Reviewed via critic-driven iteration or Dual-Perspective Review
 - [ ] Traces to [INSERT OBJECTIVES]
 - [ ] Located at [INSERT PATH]
-- [ ] Ready for review gate
+- [ ] [MANDATORY] Ready for review gate
 ```
 
 ## Placeholders

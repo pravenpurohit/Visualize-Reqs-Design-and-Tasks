@@ -1,0 +1,13 @@
+{
+  "name": "SOP: Review Tasks",
+  "version": "1.0.0",
+  "description": "Triggers Multi-Role Review when a tasks.md is created. This is a safety net — even if the agent ignores steering file instructions, this hook fires automatically.",
+  "when": {
+    "type": "fileCreated",
+    "patterns": ["**/tasks.md"]
+  },
+  "then": {
+    "type": "askAgent",
+    "prompt": "[MANDATORY] A tasks.md file was created. You MUST run the Multi-Role Tasks Review Protocol before proceeding.\n\n1. Run the full Multi-Role Tasks Review using the protocol in prompts/review-tasks.md (referenced via the SOP integration steering file).\n2. Execute ALL roles in the specified order. Do NOT skip any non-optional role.\n3. For each role: present recommendations, implement them immediately (auto-implement mode), then proceed to the next role.\n4. Cross-reference against both requirements.md and design.md for coverage and alignment.\n5. After all roles complete, present the improved tasks.md to the user for approval.\n6. Do NOT proceed to implementation until the user has approved the reviewed tasks.\n\nThis is a [MANDATORY] review gate. Skipping this review is not permitted."
+  }
+}

@@ -28,7 +28,7 @@ This template describes the spec-driven development cycle. Every significant pie
 3. Define acceptance criteria for each requirement
 4. Identify stakeholder stories (who benefits and how)
 5. Review against the thoroughness bar (see `thoroughness-bar.md`)
-6. Apply the Dual-Perspective Review before presenting
+6. [MANDATORY] Apply the Dual-Perspective Review before presenting
 
 **Key Questions**:
 - Is every requirement testable?
@@ -51,7 +51,7 @@ This template describes the spec-driven development cycle. Every significant pie
 6. Define testing strategy (unit, integration, property-based)
 7. Document key design decisions with rationale
 8. Review against the thoroughness bar
-9. Apply the Dual-Perspective Review before presenting
+9. [MANDATORY] Apply the Dual-Perspective Review before presenting
 
 **Key Questions**:
 - Does the design cover all requirements?
@@ -73,7 +73,7 @@ This template describes the spec-driven development cycle. Every significant pie
 5. Identify property-based tests for correctness properties
 6. Estimate complexity (optional but useful for phasing)
 7. Review against the thoroughness bar
-8. Apply the Dual-Perspective Review before presenting
+8. [MANDATORY] Apply the Dual-Perspective Review before presenting
 
 **Key Questions**:
 - Can each task be completed independently?
@@ -136,7 +136,7 @@ Every requirement should trace to at least one design component. Every design co
 
 ## Cross-References
 
-- `thoroughness-bar.md` — Quality standards for each artifact type
-- `review-gate-protocol.md` — Gates between phases of the cycle
+- #[[file:<sop-repo-path>/process-templates/thoroughness-bar.md]] — Quality standards for each artifact type
+- #[[file:<sop-repo-path>/process-templates/review-gate-protocol.md]] — Gates between phases of the cycle
 - `critic-driven-iteration.md` — Quick self-review during artifact creation
 - `incremental-task-review.md` — Review protocol during task execution

@@ -1,0 +1,12 @@
+{
+  "name": "SOP: Manual Lessons Learned Review",
+  "version": "1.0.0",
+  "description": "User-triggered hook for on-demand lessons learned review. Click to capture process observations at any point during a session, not just at task boundaries.",
+  "when": {
+    "type": "userTriggered"
+  },
+  "then": {
+    "type": "askAgent",
+    "prompt": "The user has triggered a manual lessons learned review. Review the current session context and assess whether any process improvement observations have accumulated since the last review.\n\nFor each observation:\n1. Log it with a [LESSON] tag: timestamp, category (process-gap | better-pattern | missing-template | thoroughness-adjustment | new-edge-case), context, observation, suggested SOP change.\n2. Assess impact: High (affects multiple projects, prevents error class), Medium (improves efficiency/clarity), Low (nice-to-have).\n3. For High/Medium impact: Propose a concrete SOP_Diff specifying the exact file path, current content (if modifying), proposed content, and rationale.\n4. Present each proposed diff to the user with three options: Apply / Defer / Discard.\n   - Apply: Modify the SOP repo files, update CHANGELOG.md, bump sop-manifest.yaml version, commit.\n   - Defer: Add to deferred-improvements.md with D-number, full context, affected files, deferral rationale.\n   - Discard: Log the discard decision and rationale in the session log.\n5. NEVER apply any SOP change without explicit user approval.\n\nIf no lessons have accumulated, say so briefly and move on."
+  }
+}

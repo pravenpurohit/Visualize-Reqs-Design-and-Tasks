@@ -26,7 +26,7 @@ This is "continuous integration of quality" applied to task execution. Instead o
 
 Complete the task as specified in the task plan. Focus on the task's scope — do not implement functionality for other tasks.
 
-### 2. Self-Review Using Dual-Perspective Protocol
+### 2. [MANDATORY] Self-Review Using Dual-Perspective Protocol
 
 After the task is complete, run a focused review on the task's output:
 
@@ -151,3 +151,4 @@ After each task review, log:
 - `requirements-design-tasks-cycle.md` — The cycle that produces the task plan being executed
 - `thoroughness-bar.md` — Quality standards used during the critic pass
 - `review-gate-protocol.md` — Gates between phases; incremental review operates within a phase
+- #[[file:<sop-repo-path>/process-templates/context-checkpoint.md]] — Context checkpoint saved after each incremental review
